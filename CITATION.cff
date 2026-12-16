@@ -1,0 +1,30 @@
+# Citation metadata for Faultline (Citation File Format 1.2.0, https://citation-file-format.github.io/).
+# GitHub shows it as "Cite this repository"; Zenodo reads it when a release is archived.
+cff-version: 1.2.0
+message: >-
+  If you use Faultline or refer to its measurements, please cite the version you used with the metadata below.
+  Timings in its reports come from QEMU unless a report says otherwise, and are approximate.
+type: software
+title: Faultline
+abstract: >-
+  Faultline is a fault injection and recovery lab for QNX 8.0. It crashes, freezes and starves processes of a running
+  real-time system on purpose, slows their replies and corrupts their readings, and measures how fast each failure is
+  noticed, how fast the process is running again, whether the 100 Hz control loop kept its 5 ms deadline, and whether
+  the outcome stayed within the limits of a campaign file. It writes a pass or fail report in Markdown and HTML. It
+  ships with a simulated infusion pump made of separate QNX processes (a supervisor, a resource-manager motor driver,
+  a message-passing flow sensor and a controller), a host dashboard, and a codelab on why a QNX TimerTimeout does not
+  release a REPLY-blocked client. The pump is a simulation, not a medical device.
+authors:
+  - given-names: Zuhair
+    family-names: Halawa
+version: 0.1.0
+license: MIT
+repository-code: https://github.com/zuhairhalawa/faultline
+url: https://github.com/zuhairhalawa/faultline#readme
+keywords:
+  - QNX
+  - real-time systems
+  - fault injection
+  - dependability
+  - recovery
+  - resilience testing
