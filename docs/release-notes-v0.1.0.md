@@ -36,7 +36,7 @@ core dumps) are described in the README with their fixes. Timings in QEMU are ap
 
 - **Security:** the dashboard refuses fault and campaign requests from other web pages and requests that name a host
   it was not started for. Use `--allow-host` with `--bind` if you open it by another name.
-- 29 host tests with scripted targets, CI that runs them, CodeQL (Python, workflows, and the C code without a build),
+- 39 host tests with scripted targets, CI that runs them, CodeQL (Python, workflows, and the C code without a build),
   OpenSSF Scorecard and Dependabot.
 - `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CITATION.cff` and a changelog.
 

@@ -31,7 +31,7 @@ that can run without QNX, and closes one hole in the dashboard. Its date is the 
 
 ### Added
 
-- 29 tests of the campaign runner and the dashboard server that run without QNX, with scripted targets.
+- 39 tests of the campaign runner and the dashboard server that run without QNX, with scripted targets.
 - CI on every push and pull request: those tests, and checks that the Python compiles, the shell scripts parse and the
   campaign files are valid JSON. CodeQL for the Python, the workflows and the C code (without a build). OpenSSF
   Scorecard and Dependabot for the pinned actions.
