@@ -18,12 +18,30 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import campaign  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+LOOPBACK_NAMES = {"localhost", "127.0.0.1", "::1"}
+
+
+def allowed_hosts(bind, extra):
+    """The host names the dashboard may be opened by: loopback, a specific --bind address, and any --allow-host."""
+    names = set(LOOPBACK_NAMES)
+    if bind not in ("", "0.0.0.0", "::"):
+        names.add(bind.lower())
+    names.update(h.lower() for h in extra)
+    return names
+
+
+def _hostname(host_header):
+    try:
+        return urlsplit("//" + host_header).hostname or ""
+    except ValueError:
+        return ""
 
 
 class Target:
@@ -153,9 +171,30 @@ class Target:
 class Handler(BaseHTTPRequestHandler):
     target = None
     runner = None
+    allowed_hosts = set(LOOPBACK_NAMES)
 
     def log_message(self, fmt, *args):  # keep the console quiet
         pass
+
+    def _known_host(self):
+        """Refuses a Host the server was not started for, such as a DNS name rebound to 127.0.0.1."""
+        if _hostname(self.headers.get("Host", "")) in self.allowed_hosts:
+            return True
+        self.send_error(403, "unknown host")
+        return False
+
+    def _same_origin(self):
+        """A request that injects a fault or starts a campaign must come from this dashboard's own page.
+
+        The page's fetch calls are CORS "simple" requests, which a page from any other site may also send, so
+        binding to 127.0.0.1 alone does not stop them. A browser always sends Origin with a POST; it must be this
+        server. A client without Origin (curl in tools/dash.sh) is not a web page and is allowed.
+        """
+        origin = self.headers.get("Origin")
+        if origin is None or origin == "http://" + self.headers.get("Host", ""):
+            return True
+        self.send_error(403, "cross-origin request refused")
+        return False
 
     def _json(self, obj, code=200):
         body = json.dumps(obj).encode()
@@ -189,6 +228,8 @@ class Handler(BaseHTTPRequestHandler):
             return {}
 
     def do_GET(self):
+        if not self._known_host():
+            return
         path = self.path.split("?", 1)[0]
         if path in ("/", "/index.html"):
             return self._file(HERE / "index.html", "text/html; charset=utf-8")
@@ -205,6 +246,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
+        if not (self._known_host() and self._same_origin()):
+            return
         path = self.path.split("?", 1)[0]
         if path == "/api/inject":
             cmd = str(self._body().get("cmd", ""))[:120]
@@ -251,10 +294,14 @@ def main():
     ap.add_argument("--port", type=int, default=8800)
     ap.add_argument("--bind", default="127.0.0.1",
                     help="address to serve on; the dashboard can inject faults, so keep it local unless you mean it")
+    ap.add_argument("--allow-host", action="append", default=[], metavar="NAME",
+                    help="a host name the dashboard is opened by besides localhost and the --bind address "
+                         "(repeatable); other names are refused")
     args = ap.parse_args()
     if not args.target:
         sys.exit("No target address. Boot the VM with tools/vm.sh start, or pass --target <IP>.")
     target = Target(args.target)
+    Handler.allowed_hosts = allowed_hosts(args.bind, args.allow_host)
     Handler.target = target
     Handler.runner = campaign.Runner(target, ROOT / "campaigns", ROOT / "reports")
     target.on_reconnect = Handler.runner.clear

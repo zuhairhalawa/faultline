@@ -131,7 +131,7 @@ tools/dash.sh start            # dashboard on http://localhost:8800
 tools/dash.sh campaign pump    # or click "Run all faults" on the dashboard
 ```
 
-Reports are written to `reports/`. The dashboard serves on 127.0.0.1 only, because it can inject faults; pass `--bind` to `dashboard/server.py` to change that. It finds the target through `~/fl-vm/.ip`, which `vm.sh start` writes, or `--target <IP>`. To build for a Raspberry Pi instead, use `tools/build-target.sh aarch64le`. That target hasn't been tested.
+Reports are written to `reports/`. The dashboard serves on 127.0.0.1 only, because it can inject faults; pass `--bind` to `dashboard/server.py` to change that. It also refuses a request that names a host it was not started for, and a fault or campaign request sent by another web page; if you open it by another name than `localhost` or the `--bind` address, add `--allow-host NAME`. It finds the target through `~/fl-vm/.ip`, which `vm.sh start` writes, or `--target <IP>`. To build for a Raspberry Pi instead, use `tools/build-target.sh aarch64le`. That target hasn't been tested.
 
 ## Limits
 
