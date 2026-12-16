@@ -17,6 +17,7 @@ abstract: >-
 authors:
   - given-names: Zuhair
     family-names: Halawa
+    orcid: "https://orcid.org/0009-0009-0838-6626"
 version: 0.1.0
 license: MIT
 repository-code: https://github.com/zuhairhalawa/faultline
