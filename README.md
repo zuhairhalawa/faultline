@@ -139,6 +139,13 @@ Reports are written to `reports/`. The dashboard serves on 127.0.0.1 only, becau
 - **Hangs take about 100 ms to notice,** because that is the heartbeat deadline set in `system.conf`. A tighter deadline means faster detection, at the cost of more heartbeat traffic.
 - **The pump is a simulation,** used to show recovery behaviour. It isn't a medical device and makes no clinical claims.
 
+## Contributing, security and citing
+
+- Changes and their versions: [CHANGELOG.md](CHANGELOG.md). Release steps: [docs/RELEASING.md](docs/RELEASING.md).
+- How to propose a change and how it is checked, with and without QNX: [CONTRIBUTING.md](CONTRIBUTING.md). Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- What the lab exposes by design, and how to report a vulnerability privately: [SECURITY.md](SECURITY.md).
+- To cite Faultline: [CITATION.cff](CITATION.cff).
+
 ## License
 
 [MIT](LICENSE)
