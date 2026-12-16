@@ -28,12 +28,21 @@ ROOT = HERE.parent
 LOOPBACK_NAMES = {"localhost", "127.0.0.1", "::1"}
 
 
+def _name_only(value):
+    """The host name in a --bind or --allow-host value, without a port or IPv6 brackets, in lower case."""
+    value = value.strip()
+    if value.count(":") > 1 and not value.startswith("["):
+        return value.lower()  # a bare IPv6 address such as fe80::1
+    return _hostname(value)
+
+
 def allowed_hosts(bind, extra):
     """The host names the dashboard may be opened by: loopback, a specific --bind address, and any --allow-host."""
     names = set(LOOPBACK_NAMES)
     if bind not in ("", "0.0.0.0", "::"):
-        names.add(bind.lower())
-    names.update(h.lower() for h in extra)
+        names.add(_name_only(bind))
+    names.update(_name_only(h) for h in extra)
+    names.discard("")  # an empty value must not admit a request without a Host header
     return names
 
 
