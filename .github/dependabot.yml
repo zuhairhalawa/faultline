@@ -1,0 +1,14 @@
+# Dependabot version updates for the pinned GitHub Actions. The host tools use only the Python standard library and
+# the target programs are built with the QNX SDP, so there is no other package manager to watch. Security updates are
+# a repository setting and are not configured here.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

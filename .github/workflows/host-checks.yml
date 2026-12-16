@@ -1,0 +1,38 @@
+name: host checks
+
+# What can be checked without QNX: the dashboard and campaign runner's tests (Python standard library, with a
+# scripted target), that every Python file compiles, that every shell script parses, and that the campaign files are
+# valid JSON. The programs in target/ and codelab/ need qcc from QNX SDP 8.0, which GitHub's runners do not have, so
+# they are not built here; see "Build and run" in the README.
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: host-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Tests of the campaign runner and the dashboard server
+        run: python -m unittest discover -s tests -v
+      - name: Every Python file compiles
+        run: python -m compileall -q dashboard tools codelab tests
+      - name: Every shell script parses
+        run: for f in tools/*.sh; do bash -n "$f"; done
+      - name: The campaign files are valid JSON
+        run: for f in campaigns/*.json; do python -m json.tool "$f" > /dev/null; done

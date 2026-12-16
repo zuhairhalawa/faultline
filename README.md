@@ -131,13 +131,20 @@ tools/dash.sh start            # dashboard on http://localhost:8800
 tools/dash.sh campaign pump    # or click "Run all faults" on the dashboard
 ```
 
-Reports are written to `reports/`. The dashboard serves on 127.0.0.1 only, because it can inject faults; pass `--bind` to `dashboard/server.py` to change that. It finds the target through `~/fl-vm/.ip`, which `vm.sh start` writes, or `--target <IP>`. To build for a Raspberry Pi instead, use `tools/build-target.sh aarch64le`. That target hasn't been tested.
+Reports are written to `reports/`. The dashboard serves on 127.0.0.1 only, because it can inject faults; pass `--bind` to `dashboard/server.py` to change that. It also refuses a request that names a host it was not started for, and a fault or campaign request sent by another web page; if you open it by another name than `localhost` or the `--bind` address, add `--allow-host NAME`. It finds the target through `~/fl-vm/.ip`, which `vm.sh start` writes, or `--target <IP>`. To build for a Raspberry Pi instead, use `tools/build-target.sh aarch64le`. That target hasn't been tested.
 
 ## Limits
 
 - **Timings in QEMU are approximate.** The emulator doesn't run in real time, and the numbers above come from QEMU with KVM, 4 virtual CPUs, on a laptop. The same build on real hardware should give tighter numbers. Each report records its environment.
 - **Hangs take about 100 ms to notice,** because that is the heartbeat deadline set in `system.conf`. A tighter deadline means faster detection, at the cost of more heartbeat traffic.
 - **The pump is a simulation,** used to show recovery behaviour. It isn't a medical device and makes no clinical claims.
+
+## Contributing, security and citing
+
+- Changes and their versions: [CHANGELOG.md](CHANGELOG.md). Release steps: [docs/RELEASING.md](docs/RELEASING.md).
+- How to propose a change and how it is checked, with and without QNX: [CONTRIBUTING.md](CONTRIBUTING.md). Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- What the lab exposes by design, and how to report a vulnerability privately: [SECURITY.md](SECURITY.md).
+- To cite Faultline: [CITATION.cff](CITATION.cff).
 
 ## License
 
